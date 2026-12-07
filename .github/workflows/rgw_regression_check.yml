@@ -5,7 +5,7 @@ on:
 
 jobs:
   rgw-regression-suite-size:
-    name: Prevent new RGW regression tests
+    name: Prevent adding new test cases to RGW regression test suites
     runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v7
