@@ -82,9 +82,14 @@ def main():
     if not additions:
         return
 
-    print("New tests cannot be added to protected RGW regression suites:")
+    print("New test cases cannot be added to protected RGW regression suites:")
     for suite_path, previous_count, current_count in additions:
-        print(f"- {suite_path}: {previous_count} -> {current_count} tests")
+        added_count = current_count - previous_count
+        test_case_label = "test case" if added_count == 1 else "test cases"
+        print(
+            f"- You have added {added_count} new {test_case_label} to {suite_path}. "
+            "Please do not add new test cases to this regression suite."
+        )
     raise SystemExit(1)
 
 
