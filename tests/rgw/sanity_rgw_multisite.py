@@ -73,6 +73,24 @@ from utility.utils import (
 
 log = Log(__name__)
 
+
+def copy_cluster_access(cluster, nodes):
+    """Copy the admin keyring and minimal conf onto each distinct node.
+
+    A zone endpoint can be any RGW host, and a remote ``radosgw-admin`` on that
+    host needs ``/etc/ceph/ceph.conf`` to reach the monitors.
+    """
+    seen = set()
+    for node in nodes:
+        if node is None:
+            continue
+        ip = str(node.ip_address)
+        if ip in seen:
+            continue
+        seen.add(ip)
+        setup_cluster_access(cluster, node)
+
+
 TEST_DIR = {
     "v1": {
         "script": "/ceph-qe-scripts/rgw/v1/tests/multisite/",
@@ -193,10 +211,14 @@ def run(**kw):
             set_test_env(config, tertiary_rgw_node)
             set_test_env(config, tertiary_client_node)
         if primary_cluster.rhcs_version.version[0] >= 5:
-            setup_cluster_access(primary_cluster, primary_client_node)
-            setup_cluster_access(secondary_cluster, secondary_client_node)
-            setup_cluster_access(primary_cluster, primary_rgw_node)
-            setup_cluster_access(secondary_cluster, secondary_rgw_node)
+            copy_cluster_access(
+                primary_cluster,
+                [rgw.node for rgw in primary_rgw_nodes] + [primary_client_node],
+            )
+            copy_cluster_access(
+                secondary_cluster,
+                [rgw.node for rgw in secondary_rgw_nodes] + [secondary_client_node],
+            )
             if archive_cluster_exists:
                 setup_cluster_access(archive_cluster, archive_rgw_node)
                 setup_cluster_access(archive_cluster, archive_client_node)
